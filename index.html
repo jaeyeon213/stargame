@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>별똥별 잡기 게임 🌠</title>
+<style>
+  /* 기본 배경 및 폰트 스타일 */
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: linear-gradient(to bottom, #050022, #120043);
+    font-family: 'Press Start 2P', cursive, monospace;
+    color: #fff;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 18px;
+    margin-top: 15px;
+    color: #ffe;
+    animation: twinkle 2s infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.8; }
+    50% { opacity: 1; }
+  }
+
+  #gameArea {
+    position: relative;
+    width: 100vw;
+    height: 80vh;
+    overflow: hidden;
+    cursor: crosshair;
+  }
+
+  /* 별 도트 스타일 */
+  .star {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: radial-gradient(circle, #fff 60%, #fffa70 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 6px 2px #fff;
+    image-rendering: pixelated;
+  }
+
+  @keyframes fall {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(100vh); opacity: 0; }
+  }
+
+  #scoreBoard {
+    font-size: 14px;
+    margin-top: 5px;
+  }
+
+  #timer {
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+
+  #message {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 20px;
+    color: #ffccff;
+    text-shadow: 0 0 10px #fff;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  #gameOver {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 22px;
+    color: #fff;
+    display: none;
+  }
+
+  button {
+    background: #ffccff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    margin-top: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+  }
+
+  button:hover {
+    background: #ffe6ff;
+  }
+</style>
+</head>
+<body>
+  <h1>🌠 별똥별 잡기 게임 🌠</h1>
+  <div id="scoreBoard">점수: <span id="score">0</span></div>
+  <div id="timer">남은 시간: <span id="time">20</span>초</div>
+  <button id="startBtn">게임 시작</button>
+  <div id="gameArea"></div>
+  <div id="message">Make a wish!</div>
+  <div id="gameOver">⏰ 게임 종료!<br>당신의 소원은 이루어질 거예요 🌟</div>
+
+<script>
+  const gameArea = document.getElementById('gameArea');
+  const scoreEl = document.getElementById('score');
+  const messageEl = document.getElementById('message');
+  const timerEl = document.getElementById('time');
+  const gameOverEl = document.getElementById('gameOver');
+  const startBtn = document.getElementById('startBtn');
+
+  let score = 0;
+  let timeLeft = 20;
+  let gameInterval, starInterval;
+
+  function createStar() {
+    const star = document.createElement('div');
+    star.classList.add('star');
+    const startX = Math.random() * (window.innerWidth - 20);
+    star.style.left = startX + 'px';
+    star.style.top = '-20px';
+    star.style.animation = `fall ${2 + Math.random() * 2}s linear`;
+    gameArea.appendChild(star);
+
+    // 클릭 시 점수 추가 + 메시지
+    star.addEventListener('click', () => {
+      score++;
+      scoreEl.textContent = score;
+      showMessage();
+      star.remove();
+    });
+
+    // 화면 아래로 사라지면 제거
+    setTimeout(() => {
+      if (star.parentNode) star.remove();
+    }, 4000);
+  }
+
+  function showMessage() {
+    messageEl.style.opacity = 1;
+    setTimeout(() => messageEl.style.opacity = 0, 700);
+  }
+
+  function startGame() {
+    // 초기화
+    score = 0;
+    timeLeft = 20;
+    scoreEl.textContent = score;
+    timerEl.textContent = timeLeft;
+    gameOverEl.style.display = 'none';
+    startBtn.disabled = true;
+
+    // 별 생성 시작
+    starInterval = setInterval(createStar, 600);
+
+    // 타이머
+    gameInterval = setInterval(() => {
+      timeLeft--;
+      timerEl.textContent = timeLeft;
+      if (timeLeft <= 0) endGame();
+    }, 1000);
+  }
+
+  function endGame() {
+    clearInterval(starInterval);
+    clearInterval(gameInterval);
+    startBtn.disabled = false;
+    gameOverEl.style.display = 'block';
+  }
+
+  startBtn.addEventListener('click', startGame);
+</script>
+</body>
+</html>
